@@ -1,4 +1,7 @@
 package Model;
 
-public class IssueType {
+public enum IssueType {
+    ROW,
+    COLUMN,
+    BOX
 }
