@@ -41,6 +41,12 @@ public class GamePanel extends JPanel {
         // -- Header --
         JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT));
         header.setBackground(StyleColors.BACKGROUND);
+
+        // --- UPDATE: Add padding to move button away from corner ---
+        // 15px Top, 20px Left, 10px Bottom, 0 Right
+        header.setBorder(BorderFactory.createEmptyBorder(15, 20, 10, 0));
+        // -----------------------------------------------------------
+
         btnBack = new SBtn("Back");
         header.add(btnBack);
         add(header, BorderLayout.NORTH);
@@ -54,6 +60,8 @@ public class GamePanel extends JPanel {
         // -- Footer --
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
         footer.setBackground(StyleColors.BACKGROUND);
+        // Padding for bottom buttons
+        footer.setBorder(BorderFactory.createEmptyBorder(0, 0, 20, 0));
 
         btnUndo = new SBtn("Undo");
         btnVerify = new SBtn("Verify");

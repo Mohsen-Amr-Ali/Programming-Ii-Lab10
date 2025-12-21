@@ -4,6 +4,9 @@ import view.StyledComponents.SLabel;
 import view.StyledComponents.StyleColors;
 
 import javax.swing.*;
+import javax.swing.border.Border;
+import javax.swing.border.CompoundBorder;
+import javax.swing.border.EmptyBorder;
 import javax.swing.border.MatteBorder;
 import java.awt.*;
 
@@ -35,21 +38,32 @@ public class SudokuCell extends JPanel {
         setLayout(new BorderLayout());
 
         // Calculate Checkerboard Background (3x3 grid pattern)
-        // (0,0) block is dark, (0,1) block is light, etc.
         boolean darkBlock = ((row / 3) + (col / 3)) % 2 == 0;
         this.defaultBg = darkBlock ? StyleColors.CARD : StyleColors.HOVER;
         setBackground(defaultBg);
 
-        // Smart Borders for Grid Separation
+        // --- BORDER & PADDING UPDATE ---
+
+        // 1. The outer border (Grid lines)
         int top = (row % 3 == 0 && row > 0) ? 2 : 1;
         int left = (col % 3 == 0 && col > 0) ? 2 : 1;
         int bottom = 1;
         int right = 1;
-        setBorder(new MatteBorder(top, left, bottom, right, StyleColors.ACCENT_DARK));
+        Border outerBorder = new MatteBorder(top, left, bottom, right, StyleColors.ACCENT_DARK);
+
+        // 2. The inner border (Padding)
+        // INCREASED Horizontal Padding (20) to fix "squished" look
+        // DECREASED Vertical Padding (8) slightly to balance the aspect ratio
+        Border innerPadding = new EmptyBorder(8, 20, 8, 20);
+
+        // 3. Combine them
+        setBorder(new CompoundBorder(outerBorder, innerPadding));
+
+        // --- END UPDATE ---
 
         // Label setup
         valueLabel = new SLabel("", SwingConstants.CENTER);
-        valueLabel.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        valueLabel.setFont(new Font("Segoe UI", Font.BOLD, 26));
         add(valueLabel, BorderLayout.CENTER);
     }
 

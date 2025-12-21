@@ -24,7 +24,7 @@ public class MainFrame extends JFrame implements GameObserver {
 
     private void initUI() {
         setTitle("Sudoku Lab 10");
-        setSize(900, 750);
+        setSize(720, 780);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
