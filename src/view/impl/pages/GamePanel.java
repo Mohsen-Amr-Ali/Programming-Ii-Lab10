@@ -8,6 +8,7 @@ import view.impl.components.SudokuBoard;
 import view.impl.components.SudokuCell;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
@@ -30,13 +31,13 @@ public class GamePanel extends JPanel {
     }
 
     private void initUI() {
-        setLayout(new BorderLayout(0, 20));
+        setLayout(new BorderLayout(0, 0));
         setBackground(StyleColors.BACKGROUND);
-        setBorder(BorderFactory.createEmptyBorder(20, 40, 40, 40));
 
         // -- TOP BAR --
         JPanel topBar = new JPanel(new BorderLayout());
         topBar.setBackground(StyleColors.BACKGROUND);
+        topBar.setBorder(new EmptyBorder(20, 40, 10, 40));
 
         btnBack = new SBtn("<< BACK");
         btnBack.setPreferredSize(new Dimension(120, 40));
@@ -44,25 +45,32 @@ public class GamePanel extends JPanel {
 
         add(topBar, BorderLayout.NORTH);
 
-        // -- CENTER BOARD --
-        JPanel boardContainer = new JPanel(new GridBagLayout());
-        boardContainer.setBackground(StyleColors.BACKGROUND);
-        boardContainer.add(board);
-        add(boardContainer, BorderLayout.CENTER);
+        // -- CENTER BOARD (SCROLLABLE) --
+        // We use a ScrollPane to handle small resolutions gracefully
+        JPanel boardWrapper = new JPanel(new GridBagLayout());
+        boardWrapper.setBackground(StyleColors.BACKGROUND);
+        boardWrapper.add(board);
+
+        JScrollPane scrollPane = new JScrollPane(boardWrapper);
+        scrollPane.setBorder(null); // No border for the scroll area
+        scrollPane.getViewport().setBackground(StyleColors.BACKGROUND);
+        // Increase scroll speed
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        scrollPane.getHorizontalScrollBar().setUnitIncrement(16);
+
+        add(scrollPane, BorderLayout.CENTER);
 
         // -- BOTTOM COMMANDS --
         JPanel cmdPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 0));
         cmdPanel.setBackground(StyleColors.BACKGROUND);
+        cmdPanel.setBorder(new EmptyBorder(20, 0, 30, 0));
 
         btnUndo = new SBtn("UNDO");
-        // --- CHANGED TEXT HERE ---
         btnVerify = new SBtn("VERIFY");
-        // -------------------------
         btnSolve = new SBtn("AUTO-SOLVE");
 
-        // Dimensions
         btnUndo.setPreferredSize(new Dimension(100, 50));
-        btnVerify.setPreferredSize(new Dimension(140, 50)); // Slightly smaller since text is shorter
+        btnVerify.setPreferredSize(new Dimension(140, 50));
         btnSolve.setPreferredSize(new Dimension(140, 50));
         btnSolve.setEnabled(false);
 
@@ -83,6 +91,8 @@ public class GamePanel extends JPanel {
             btnSolve.setEnabled(false);
         });
     }
+
+    // ... (All logic methods remain exactly the same) ...
 
     public void updateBoardData(int[][] data, boolean[][] isFixed) {
         board.loadBoard(data, isFixed);

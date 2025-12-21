@@ -90,21 +90,19 @@ public class HomePanel extends JPanel {
         Graphics2D g2 = (Graphics2D) g;
 
         // 1. Draw "Cyber Grid"
-        g2.setColor(new Color(35, 35, 45)); // Very subtle lighter grey
+        g2.setColor(new Color(35, 35, 45));
         int cellSize = 40;
 
-        // Vertical lines
         for(int x = 0; x < getWidth(); x += cellSize) {
             g2.drawLine(x, 0, x, getHeight());
         }
-        // Horizontal lines
         for(int y = 0; y < getHeight(); y += cellSize) {
             g2.drawLine(0, y, getWidth(), y);
         }
 
         // 2. Draw "Decorations" (Fake Tech Data)
         g2.setFont(new Font("Consolas", Font.PLAIN, 12));
-        g2.setColor(new Color(60, 60, 80)); // Dim text
+        g2.setColor(new Color(60, 60, 80));
 
         String[] logs = {
                 "SYS_BOOT... [OK]",
@@ -118,12 +116,6 @@ public class HomePanel extends JPanel {
         for(int i=0; i<logs.length; i++) {
             g2.drawString(logs[i], 20, startY + (i*15));
         }
-
-        // Corner bracket decoration (Top Right)
-        g2.setColor(StyleColors.ACCENT);
-        g2.setStroke(new BasicStroke(2));
-        g2.drawLine(getWidth() - 30, 20, getWidth() - 20, 20); // Horiz
-        g2.drawLine(getWidth() - 20, 20, getWidth() - 20, 30); // Vert
     }
 
     public void refreshState() {
