@@ -12,12 +12,14 @@ import java.util.function.Consumer;
 public class SudokuBoard extends JPanel {
     private final SudokuCell[][] cells = new SudokuCell[9][9];
     private SudokuCell selectedCell = null;
-    private Consumer<UserAction> onUserAction; // Callback for parent
+    private Consumer<UserAction> onUserAction;
 
     public SudokuBoard() {
         setLayout(new GridLayout(9, 9));
         setBackground(StyleColors.BACKGROUND);
-        setBorder(BorderFactory.createLineBorder(StyleColors.ACCENT, 2));
+
+        // THICK Neon Border around the entire board
+        setBorder(BorderFactory.createLineBorder(StyleColors.ACCENT, 4));
 
         for (int i = 0; i < 9; i++) {
             for (int j = 0; j < 9; j++) {
@@ -25,7 +27,6 @@ public class SudokuBoard extends JPanel {
                 cells[i][j] = cell;
                 add(cell);
 
-                // Click Selection Logic
                 cell.addMouseListener(new MouseAdapter() {
                     @Override
                     public void mousePressed(MouseEvent e) {
@@ -36,32 +37,25 @@ public class SudokuBoard extends JPanel {
         }
     }
 
-    public void setOnUserAction(Consumer<UserAction> listener) {
-        this.onUserAction = listener;
-    }
+    // ... (Keep the rest of the methods exactly as they were: setOnUserAction, selectCell, etc.) ...
+
+    public void setOnUserAction(Consumer<UserAction> listener) { this.onUserAction = listener; }
 
     public void selectCell(SudokuCell cell) {
         if (selectedCell != null) selectedCell.setSelected(false);
         selectedCell = cell;
         selectedCell.setSelected(true);
-        // Important: Request focus so KeyListener in parent works
         this.requestFocusInWindow();
     }
 
-    public SudokuCell getSelectedCell() {
-        return selectedCell;
-    }
+    public SudokuCell getSelectedCell() { return selectedCell; }
 
-    public void updateCell(int row, int col, int value) {
-        cells[row][col].setValue(value);
-    }
+    public void updateCell(int row, int col, int value) { cells[row][col].setValue(value); }
 
     public void loadBoard(int[][] board, boolean[][] isFixed) {
         for (int i = 0; i < 9; i++) {
             for (int j = 0; j < 9; j++) {
                 cells[i][j].setValue(board[i][j]);
-                // If isFixed is provided, use it. Otherwise, assume non-zeros are fixed initially?
-                // The Adapter sends isFixed explicitly.
                 boolean fixed = (isFixed != null) && isFixed[i][j];
                 cells[i][j].setEditable(!fixed);
                 cells[i][j].setError(false);
@@ -82,7 +76,6 @@ public class SudokuBoard extends JPanel {
     public void applyErrorMask(boolean[][] isValid) {
         for (int i = 0; i < 9; i++) {
             for (int j = 0; j < 9; j++) {
-                // If isValid is FALSE, it's an error
                 cells[i][j].setError(!isValid[i][j]);
             }
         }

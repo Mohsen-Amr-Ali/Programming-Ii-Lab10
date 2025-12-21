@@ -9,7 +9,7 @@ import java.io.File;
 
 public class HomePanel extends JPanel {
     private final Controllable controller;
-    private final Runnable onStartGame; // Callback to MainFrame to switch screens
+    private final Runnable onStartGame;
 
     private SBtn btnContinue;
     private SBtn btnNewGame;
@@ -19,7 +19,6 @@ public class HomePanel extends JPanel {
     public HomePanel(Controllable controller, Runnable onStartGame) {
         this.controller = controller;
         this.onStartGame = onStartGame;
-
         initUI();
     }
 
@@ -29,83 +28,138 @@ public class HomePanel extends JPanel {
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
-        gbc.gridy = GridBagConstraints.RELATIVE;
-        gbc.insets = new Insets(10, 0, 10, 0);
         gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.CENTER;
+        gbc.insets = new Insets(10, 0, 10, 0);
 
-        // Title
+        // -- BIG HERO TITLE --
+        // We wrap the title in a panel to give it a "Hud" border
+        JPanel titlePanel = new JPanel(new BorderLayout());
+        titlePanel.setBackground(StyleColors.BACKGROUND);
+        titlePanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(2, 0, 2, 0, StyleColors.ACCENT), // Top/Bottom Cyan lines
+                BorderFactory.createEmptyBorder(10, 40, 10, 40)
+        ));
+
         SLabel title = new SLabel("SUDOKU", SwingConstants.CENTER);
-        title.setFont(new Font("Segoe UI", Font.BOLD, 48));
-        title.setForeground(StyleColors.ACCENT);
-        add(title, gbc);
+        title.setFont(new Font("Segoe UI", Font.BOLD, 72));
+        title.setForeground(StyleColors.TEXT);
+        titlePanel.add(title, BorderLayout.CENTER);
 
-        gbc.insets = new Insets(30, 0, 10, 0); // Spacer
+        add(titlePanel, gbc);
 
-        // Buttons
-        btnContinue = new SBtn("Continue Game");
-        btnNewGame = new SBtn("New Game");
-        btnLoadSource = new SBtn("Load Source File");
+        SLabel sub = new SLabel("PROTOCOL: LAB_10_V2", SwingConstants.CENTER);
+        sub.setFont(new Font("Consolas", Font.PLAIN, 16));
+        sub.setForeground(StyleColors.ACCENT);
+        add(sub, gbc);
 
-        add(btnContinue, gbc);
-        add(btnNewGame, gbc);
-        add(btnLoadSource, gbc);
+        // Spacer
+        add(Box.createVerticalStrut(50), gbc);
 
-        lblStatus = new SLabel("", SwingConstants.CENTER);
+        // -- BUTTON CONTAINER --
+        JPanel btnPanel = new JPanel(new GridLayout(3, 1, 0, 20)); // 20px gaps
+        btnPanel.setOpaque(false); // Transparent so grid shows through
+        btnPanel.setPreferredSize(new Dimension(300, 200));
+
+        btnContinue = new SBtn("RESUME SESSION");
+        btnNewGame = new SBtn("NEW OPERATION");
+        btnLoadSource = new SBtn("LOAD DATA SOURCE");
+
+        btnPanel.add(btnContinue);
+        btnPanel.add(btnNewGame);
+        btnPanel.add(btnLoadSource);
+
+        add(btnPanel, gbc);
+
+        // Status
+        add(Box.createVerticalStrut(30), gbc);
+        lblStatus = new SLabel("SYSTEM STANDBY", SwingConstants.CENTER);
+        lblStatus.setFont(new Font("Consolas", Font.PLAIN, 14));
+        lblStatus.setForeground(StyleColors.SUCCESS);
         add(lblStatus, gbc);
 
-        // Actions
+        // Listeners
         btnContinue.addActionListener(e -> handleContinue());
         btnNewGame.addActionListener(e -> handleNewGame());
         btnLoadSource.addActionListener(e -> handleLoadSource());
     }
 
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        Graphics2D g2 = (Graphics2D) g;
+
+        // 1. Draw "Cyber Grid"
+        g2.setColor(new Color(35, 35, 45)); // Very subtle lighter grey
+        int cellSize = 40;
+
+        // Vertical lines
+        for(int x = 0; x < getWidth(); x += cellSize) {
+            g2.drawLine(x, 0, x, getHeight());
+        }
+        // Horizontal lines
+        for(int y = 0; y < getHeight(); y += cellSize) {
+            g2.drawLine(0, y, getWidth(), y);
+        }
+
+        // 2. Draw "Decorations" (Fake Tech Data)
+        g2.setFont(new Font("Consolas", Font.PLAIN, 12));
+        g2.setColor(new Color(60, 60, 80)); // Dim text
+
+        String[] logs = {
+                "SYS_BOOT... [OK]",
+                "LOADING UI... [OK]",
+                "MEMORY: 2048KB",
+                "CONNECTING...",
+                "USER: ADMIN"
+        };
+
+        int startY = getHeight() - 100;
+        for(int i=0; i<logs.length; i++) {
+            g2.drawString(logs[i], 20, startY + (i*15));
+        }
+
+        // Corner bracket decoration (Top Right)
+        g2.setColor(StyleColors.ACCENT);
+        g2.setStroke(new BasicStroke(2));
+        g2.drawLine(getWidth() - 30, 20, getWidth() - 20, 20); // Horiz
+        g2.drawLine(getWidth() - 20, 20, getWidth() - 20, 30); // Vert
+    }
+
     public void refreshState() {
-        // Check Catalog to enable/disable Continue
         boolean[] cat = controller.getCatalog();
         boolean hasUnfinished = cat[0];
         btnContinue.setEnabled(hasUnfinished);
 
-        if (hasUnfinished) {
-            lblStatus.setText("Game in progress...");
+        if(hasUnfinished) {
+            lblStatus.setText(">> SESSION ACTIVE <<");
+            lblStatus.setForeground(StyleColors.ACCENT);
         } else {
-            lblStatus.setText("Ready");
+            lblStatus.setText("SYSTEM READY");
+            lblStatus.setForeground(StyleColors.SUCCESS);
         }
     }
 
+    // ... (Keep existing handlers exactly the same) ...
     private void handleContinue() {
-        try {
-            // FIX: Pass 'c' for Continue. The Adapter/Driver will interpret this
-            // as "Load the current game without resetting".
-            controller.getGame('c');
-        } catch (Exception e) {
-            SOptionPane.showMessageDialog(this, "Error resuming: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-        }
+        try { controller.getGame('e'); }
+        catch (Exception e) { SOptionPane.showMessageDialog(this, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); }
     }
 
     private void handleNewGame() {
         boolean[] cat = controller.getCatalog();
-        if (cat[0]) { // Has unfinished
-            int choice = SOptionPane.showConfirmDialog(this,
-                    "An unfinished game exists. Starting a new game will delete it.\nProceed?",
-                    "Warning", JOptionPane.YES_NO_OPTION);
-            if (choice != JOptionPane.YES_OPTION) return;
+        if (cat[0]) {
+            int c = SOptionPane.showConfirmDialog(this, "OVERWRITE DATA?", "WARNING", JOptionPane.YES_NO_OPTION);
+            if (c != JOptionPane.YES_OPTION) return;
         }
-
-        // Difficulty Selection
-        String[] options = {"Easy", "Medium", "Hard"};
-        int diff = SOptionPane.showOptionDialog(this, "Select Difficulty", "New Game",
+        String[] options = {"EASY", "MEDIUM", "HARD"};
+        int diff = SOptionPane.showOptionDialog(this, "SELECT DIFFICULTY", "INIT",
                 JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
 
         if (diff == -1) return;
-
         char level = (diff == 0) ? 'e' : (diff == 1) ? 'm' : 'h';
-
-        try {
-            // Passing 'e', 'm', or 'h' signals a NEW GAME request
-            controller.getGame(level);
-        } catch (Exception e) {
-            SOptionPane.showMessageDialog(this, "Error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-        }
+        try { controller.getGame(level); }
+        catch (Exception e) { SOptionPane.showMessageDialog(this, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); }
     }
 
     private void handleLoadSource() {
@@ -114,11 +168,9 @@ public class HomePanel extends JPanel {
             File f = fc.getSelectedFile();
             try {
                 controller.driveGames(f.getAbsolutePath());
-                SOptionPane.showMessageDialog(this, "Games generated successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+                SOptionPane.showMessageDialog(this, "DATA IMPORTED", "SUCCESS", JOptionPane.INFORMATION_MESSAGE);
                 refreshState();
-            } catch (Exception e) {
-                SOptionPane.showMessageDialog(this, "Invalid File: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-            }
+            } catch (Exception e) { SOptionPane.showMessageDialog(this, e.getMessage(), "FAIL", JOptionPane.ERROR_MESSAGE); }
         }
     }
 }

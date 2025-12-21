@@ -5,52 +5,37 @@ import javax.swing.plaf.ColorUIResource;
 import java.awt.*;
 
 public class StyleColors {
-    // Primary Colors
-    public static final Color CARD = new Color(40, 40, 60);
-    public static final Color TEXT = new Color(220, 220, 235);
-    public static final Color ACCENT = new Color(110, 90, 230);
+    // -- THE "CYBER" PALETTE --
+    public static final Color BACKGROUND = new Color(18, 18, 24);    // Almost Black
+    public static final Color CARD       = new Color(30, 30, 40);    // Dark Gray-Blue
 
-    public static final Color ACCENT_DARK = ACCENT.darker();
-    public static final Color HOVER = new Color(60, 60, 80);
-    public static final Color BACKGROUND = new Color(30, 30, 45);
+    // "Electric Cyan" for primary actions
+    public static final Color ACCENT      = new Color(0, 220, 255);
+    public static final Color ACCENT_DARK = new Color(0, 160, 200);
 
-    // Initialize global UI defaults
+    public static final Color TEXT       = new Color(240, 240, 255); // Crisp White
+    public static final Color TEXT_MUTED = new Color(100, 100, 120);
+
+    // Functional Colors
+    public static final Color HOVER   = new Color(45, 45, 60);
+    public static final Color ERROR   = new Color(255, 50, 80);  // Neon Red
+    public static final Color SUCCESS = new Color(50, 255, 150); // Neon Green
+
+    // -- Global Overrides --
     static {
-        // Caret colors for text fields
-        UIManager.put("TextField.caretForeground", Color.WHITE);
-        UIManager.put("TextArea.caretForeground", Color.WHITE);
-        UIManager.put("PasswordField.caretForeground", Color.WHITE);
-        UIManager.put("FormattedTextField.caretForeground", Color.WHITE);
+        UIManager.put("TextField.caretForeground", ACCENT);
 
-        // JOptionPane/SOptionPane dialog styling
+        // Dark Dialogs
         UIManager.put("OptionPane.background", BACKGROUND);
-        UIManager.put("OptionPane.messageForeground", TEXT);
         UIManager.put("Panel.background", BACKGROUND);
+        UIManager.put("OptionPane.messageForeground", TEXT);
+
+        // Button Defaults (will be overridden by SBtn, but good fallback)
         UIManager.put("Button.background", CARD);
         UIManager.put("Button.foreground", TEXT);
         UIManager.put("Button.select", ACCENT);
-
-        // Remove white border around button text (focus border)
-        UIManager.put("Button.focus", new ColorUIResource(new Color(0, 0, 0, 0))); // Transparent
-        UIManager.put("Button.border", BorderFactory.createLineBorder(ACCENT, 1));
-        UIManager.put("Button.focusPainted", Boolean.FALSE);
-
-        // Add padding to buttons so text fits properly
-        UIManager.put("Button.margin", new java.awt.Insets(8, 15, 8, 15)); // top, left, bottom, right
-        UIManager.put("OptionPane.buttonPadding", 10);
-        UIManager.put("OptionPane.buttonMinimumWidth", 80);
+        UIManager.put("Button.focus", new ColorUIResource(new Color(0,0,0,0)));
     }
 
     private StyleColors() {}
-
-    // Utility to lighten a color
-    public static Color lightenColor(Color color, float fraction) {
-        int r = color.getRed();
-        int g = color.getGreen();
-        int b = color.getBlue();
-        int red = (int) Math.min(r + 255 * fraction, 255);
-        int green = (int) Math.min(g + 255 * fraction, 255);
-        int blue = (int) Math.min(b + 255 * fraction, 255);
-        return new Color(red, green, blue);
-    }
 }

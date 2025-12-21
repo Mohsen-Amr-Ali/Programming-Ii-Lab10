@@ -2,57 +2,63 @@ package view.StyledComponents;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 public class SBtn extends JButton {
-    private Color originalBackgroundColor; // Store the original background color
 
     public SBtn(String text) {
         super(text);
-        applyStyling();
+        style();
     }
 
     public SBtn() {
         super();
-        applyStyling();
+        style();
     }
 
-    private void applyStyling() {
-        setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        setForeground(StyleColors.TEXT);
-        setBackground(StyleColors.CARD);
-        setFocusable(false);
+    private void style() {
+        setFont(new Font("Segoe UI", Font.BOLD, 14));
+        // text is Accent color, background is transparent (Ghost look)
+        setForeground(StyleColors.ACCENT);
+        setBackground(StyleColors.BACKGROUND);
+
         setFocusPainted(false);
-        setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(StyleColors.ACCENT, 1, true),
-                BorderFactory.createEmptyBorder(6, 12, 6, 12)
-        ));
+        setContentAreaFilled(false); // Transparent center
         setOpaque(true);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-        // Store the initial background color (default is CARD)
-        originalBackgroundColor = getBackground();
+        // Sharp Cyan Border
+        setBorder(BorderFactory.createLineBorder(StyleColors.ACCENT, 2));
 
-        addMouseListener(new java.awt.event.MouseAdapter() {
+        addMouseListener(new MouseAdapter() {
             @Override
-            public void mouseEntered(java.awt.event.MouseEvent e) {
+            public void mouseEntered(MouseEvent e) {
+                // On Hover: Fill with Cyan, Text becomes Black (High Contrast)
                 setBackground(StyleColors.ACCENT);
+                setForeground(Color.BLACK);
             }
 
             @Override
-            public void mouseExited(java.awt.event.MouseEvent e) {
-                // Restore the original background color instead of always using CARD
-                setBackground(originalBackgroundColor);
+            public void mouseExited(MouseEvent e) {
+                // Return to Ghost
+                setBackground(StyleColors.BACKGROUND);
+                setForeground(StyleColors.ACCENT);
             }
         });
     }
 
+    // Fix for painting transitioning correctly
     @Override
-    public void setBackground(Color bg) {
-        super.setBackground(bg);
-        // Update the stored original color whenever background is explicitly set
-        // But only if we're not in a hover state (i.e., not ACCENT color)
-        if (bg != null && !bg.equals(StyleColors.ACCENT)) {
-            originalBackgroundColor = bg;
+    protected void paintComponent(Graphics g) {
+        if (getModel().isPressed()) {
+            g.setColor(StyleColors.ACCENT_DARK);
+        } else if (getModel().isRollover()) {
+            g.setColor(StyleColors.ACCENT);
+        } else {
+            g.setColor(getBackground());
         }
+        g.fillRect(0, 0, getWidth(), getHeight());
+        super.paintComponent(g);
     }
 }
