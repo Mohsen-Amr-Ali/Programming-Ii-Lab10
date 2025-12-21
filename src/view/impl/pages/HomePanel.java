@@ -73,14 +73,10 @@ public class HomePanel extends JPanel {
     }
 
     private void handleContinue() {
-        // Assuming 'c' triggers logic for current game or specific method in backend
         try {
-            // Note: In strict interface, we might need a specific trigger or assume 'e'/'m'/'h'
-            // loads "unfinished" if it exists.
-            // For this impl, we will request the board update which happens via Observer.
-            // We'll try loading 'e' as a placeholder, expecting backend to prioritize current.
-            controller.getGame('e');
-            // The MainFrame observer will catch the update and switch screens.
+            // FIX: Pass 'c' for Continue. The Adapter/Driver will interpret this
+            // as "Load the current game without resetting".
+            controller.getGame('c');
         } catch (Exception e) {
             SOptionPane.showMessageDialog(this, "Error resuming: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
@@ -105,8 +101,8 @@ public class HomePanel extends JPanel {
         char level = (diff == 0) ? 'e' : (diff == 1) ? 'm' : 'h';
 
         try {
+            // Passing 'e', 'm', or 'h' signals a NEW GAME request
             controller.getGame(level);
-            // Observer handles transition
         } catch (Exception e) {
             SOptionPane.showMessageDialog(this, "Error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
