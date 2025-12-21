@@ -2,7 +2,7 @@ package app;
 
 import adapter.GameAdapter;
 import controller.impl.GameDriver;
-import view.impl.SudokuGUI;
+import view.impl.MainFrame;
 
 import javax.swing.*;
 
@@ -20,7 +20,7 @@ public class Main {
 
                 // 3. Create Frontend (View), injecting Adapter
                 // Note: SudokuGUI constructor must accept Controllable
-                SudokuGUI gui = new SudokuGUI(adapter);
+                MainFrame gui = new MainFrame(adapter);
 
                 // 4. Register View as Observer to Adapter
                 // This allows the Adapter to push updates (like "Board Fixed Cells") back to GUI
