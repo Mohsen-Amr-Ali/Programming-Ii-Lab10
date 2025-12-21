@@ -1,4 +1,4 @@
-package Model;
+package Model.logic;
 
 public class PermutationIterator {
 }

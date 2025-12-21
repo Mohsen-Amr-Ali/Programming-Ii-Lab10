@@ -1,4 +1,4 @@
-package Controller;
+package Controller.impl;
 
 public class GameDriver {
 }

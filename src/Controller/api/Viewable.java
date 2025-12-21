@@ -1,4 +1,4 @@
-package Controller;
+package Controller.api;
 
 public class Viewable {
 }

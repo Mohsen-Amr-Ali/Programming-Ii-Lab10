@@ -1,4 +1,4 @@
-package View;
+package View.impl;
 
 public class SudokoGUI {
 }
