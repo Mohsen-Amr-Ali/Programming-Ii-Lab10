@@ -18,4 +18,5 @@ public interface Controllable
     //====== Our Changes:
     // Observer Registration
     void setObserver(GameObserver observer);
+    void undo() throws IOException;
 }

@@ -73,4 +73,13 @@ public class GameDriver implements Viewable {
     public void logUserAction(String userAction) throws IOException {
         storage.logAction(userAction);
     }
+
+    @Override
+    public void undo() throws IOException {
+        // TODO: Member B - Implement Undo Logic
+        // 1. Remove last line from log
+        // 2. Revert board state
+        // 3. Notify Observer with new board
+        System.out.println("Controller: Undo requested (Not yet implemented by Member B)");
+    }
 }

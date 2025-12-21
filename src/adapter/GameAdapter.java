@@ -168,4 +168,16 @@ public class GameAdapter implements Controllable {
         }
         return board;
     }
+
+    @Override
+    public void undo() throws IOException {
+        // Delegate to Controller
+        controller.undo();
+
+        // After undoing, the board state in the backend has changed.
+        // We must fetch the updated game to refresh the View.
+        // We can reuse the "current" game logic or rely on the Observer.
+        // Ideally, the Controller's undo() should trigger the Observer update.
+        // If not, we might need to manually fetch, but let's assume Controller notifies.
+    }
 }
